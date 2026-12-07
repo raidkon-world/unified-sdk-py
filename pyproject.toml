@@ -9,7 +9,8 @@ description = "Raidkon Unified Python SDK (socket bridge) (asyncio)"
 requires-python = ">=3.10"
 dependencies = ["msgpack>=1.0.8", "xxhash>=3.4.0"]
 readme = "README.md"
-license = { file = "LICENSE" }
+license = "AGPL-3.0-or-later"
+license-files = ["LICENSE"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0", "pytest-asyncio>=0.24", "pytest-cov>=5.0"]
