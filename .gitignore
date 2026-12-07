@@ -7,3 +7,6 @@ coverage.xml
 dist/
 build/
 *.egg-info/
+
+# Локальный fallback каталога cross-SDK фикстур (создаётся тестом).
+tests/fs/.tests-cross/

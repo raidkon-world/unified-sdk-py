@@ -12,12 +12,19 @@ from tests.fs.ufsr.fixtures import build_example_image
 
 @pytest.fixture
 def cross_fixture_dir() -> Path:
+    # В монорепо fixtures живут в tests-cross/ родительского пакета.
+    # В отдельном репозитории SDK такого каталога нет, поэтому ищем вверх,
+    # а при отсутствии — создаём локальный, чтобы тест не зависел от layout.
     for parent in Path(__file__).resolve().parents:
-        root = parent / "tests-cross" / "fixtures"
-        if root.parent.is_dir():
+        candidate = parent / "tests-cross"
+        if candidate.is_dir():
+            root = candidate / "fixtures"
             root.mkdir(parents=True, exist_ok=True)
             return root
-    raise RuntimeError("tests-cross/fixtures not found")
+
+    local = Path(__file__).resolve().parents[1] / ".tests-cross" / "fixtures"
+    local.mkdir(parents=True, exist_ok=True)
+    return local
 
 
 def test_cross_wire_manifest_and_ufsr_mount(tmp_path, cross_fixture_dir) -> None:
