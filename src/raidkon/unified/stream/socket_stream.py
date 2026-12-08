@@ -37,6 +37,10 @@ class SocketStream(SocketStreamInterface):
     def close(self) -> None:
         self._adapter.close()
 
+    async def close_async(self) -> None:
+        """Закрыть и дождаться освобождения транспорта (см. AsyncioStream)."""
+        await self._adapter.close_async()
+
     def isClosed(self) -> bool:
         return self._adapter.isClosed()
 

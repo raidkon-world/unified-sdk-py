@@ -50,6 +50,24 @@ class AsyncioStream(SocketStreamInterface):
         self._closed = True
         self._writer.close()
 
+    async def close_async(self) -> None:
+        """Закрыть и дождаться освобождения транспорта.
+
+        `close()` только инициирует закрытие: транспорт остаётся до
+        следующего цикла loop. Если loop успевает закрыться раньше, его
+        `__del__` обращается к уже закрытому loop и падает с
+        RuntimeError('Event loop is closed'). В асинхронном коде используйте
+        этот метод.
+        """
+        if self._closed:
+            return
+        self._closed = True
+        self._writer.close()
+        try:
+            await self._writer.wait_closed()
+        except (ConnectionResetError, BrokenPipeError):
+            pass
+
     def isClosed(self) -> bool:
         return self._closed or self._writer.is_closing()
 

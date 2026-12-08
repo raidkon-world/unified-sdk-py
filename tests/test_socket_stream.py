@@ -28,6 +28,8 @@ async def test_socket_stream_unix(tmp_path) -> None:
     assert stream.getCryptoMeta() is not None
     await stream.write(payload)
     assert await stream.read(8) == payload
-    stream.close()
+    # close_async дожидается wait_closed: иначе транспорт доживёт до закрытия
+    # loop и упадёт в __del__ с RuntimeError('Event loop is closed').
+    await stream.close_async()
     server.close()
     await server.wait_closed()
