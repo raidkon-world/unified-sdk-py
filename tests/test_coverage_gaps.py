@@ -351,11 +351,17 @@ def test_process_close_with_idle_event_loop(monkeypatch) -> None:
             self.returncode = 0
             return 0
 
+    # Loop не запускается: close() должен пойти в ветку asyncio.run().
+    # Закрываем его через try/finally — незакрытый loop даёт unraisable
+    # "Event loop is closed" при сборке мусора, что роняет pytest.
     idle = asyncio.new_event_loop()
-    monkeypatch.setattr(asyncio, "get_running_loop", lambda: idle)
-    idle.is_running = lambda: False  # type: ignore[method-assign]
-    ep = ExecuteProcess(_FakeProc(), "true")  # type: ignore[arg-type]
-    assert ep.close() == 0
+    try:
+        monkeypatch.setattr(asyncio, "get_running_loop", lambda: idle)
+        idle.is_running = lambda: False  # type: ignore[method-assign]
+        ep = ExecuteProcess(_FakeProc(), "true")  # type: ignore[arg-type]
+        assert ep.close() == 0
+    finally:
+        idle.close()
 
 
 @pytest.mark.asyncio

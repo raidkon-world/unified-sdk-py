@@ -21,6 +21,9 @@ Repository = "https://github.com/raidkon-world/unified-sdk-py"
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
+# Явный scope убирает deprecation-предупреждение pytest-asyncio 1.x и
+# фиксирует поведение: loop на каждый тест, без переиспользования между ними.
+asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
 
 [tool.setuptools.packages.find]
