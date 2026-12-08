@@ -294,12 +294,13 @@ async def test_process_pipes_streams_and_close_sync() -> None:
     assert stdin is not None
     assert await stdin.write(b"x") == 1
 
-    bare = ExecuteProcess(
-        await asyncio.create_subprocess_exec("true"),
-        "true",
-    )
+    bare_proc = await asyncio.create_subprocess_exec("true")
+    bare = ExecuteProcess(bare_proc, "true")
     bare_stdin = bare.getPipes().getStdin() if bare.getPipes() else None
     assert (await bare_stdin.write(b"nope") if bare_stdin is not None else 0) == 0
+    # Дождаться процесса: иначе BaseSubprocessTransport.__del__ сработает уже
+    # после закрытия loop и уронит pytest ("Event loop is closed").
+    await bare_proc.wait()
 
     writer = _WriterStream(proc.stdin, "proc://stdin")  # type: ignore[arg-type]
     assert await writer.read(1) == b""
