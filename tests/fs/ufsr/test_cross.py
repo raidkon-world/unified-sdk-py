@@ -11,10 +11,15 @@ from tests.fs.ufsr.fixtures import build_example_image
 
 
 @pytest.fixture
-def cross_fixture_dir() -> Path:
-    # В монорепо fixtures живут в tests-cross/ родительского пакета.
-    # В отдельном репозитории SDK такого каталога нет, поэтому ищем вверх,
-    # а при отсутствии — создаём локальный, чтобы тест не зависел от layout.
+def cross_fixture_dir(tmp_path: Path) -> Path:
+    """Каталог для cross-SDK фикстур.
+
+    В монорепо fixtures живут в tests-cross/ родительского пакета — используем
+    его, если он есть. В отдельном репозитории SDK такого каталога нет, поэтому
+    пишем в tmp_path: pytest даёт изолированный каталог с правами текущего
+    пользователя. Раньше здесь создавался .tests-cross внутри чекаута, что
+    давало PermissionError под не-root (CI runner) и мусорило в репозитории.
+    """
     for parent in Path(__file__).resolve().parents:
         candidate = parent / "tests-cross"
         if candidate.is_dir():
@@ -22,7 +27,7 @@ def cross_fixture_dir() -> Path:
             root.mkdir(parents=True, exist_ok=True)
             return root
 
-    local = Path(__file__).resolve().parents[1] / ".tests-cross" / "fixtures"
+    local = tmp_path / "tests-cross" / "fixtures"
     local.mkdir(parents=True, exist_ok=True)
     return local
 
