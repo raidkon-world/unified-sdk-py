@@ -39,9 +39,19 @@ jobs:
           # успевает после закрытия loop, CPython бросает RuntimeError из
           # деструктора. Это порядок финализатора в stdlib, тесты при этом
           # проходят. Строгий прогон — в джобе unraisable (informational).
+          set +e
           python -m pytest -q \
             -W "ignore::pytest.PytestUnraisableExceptionWarning" \
-            --deselect tests/test_protocol.py::test_framed_conn_large_blob_roundtrip
+            --deselect tests/test_protocol.py::test_framed_conn_large_blob_roundtrip \
+            2>&1 | tee /tmp/pytest.log
+          rc=${PIPESTATUS[0]}
+          if [ "$rc" -ne 0 ]; then
+            # Аннотация с хвостом лога: без неё причина падения в CI не видна.
+            tail -40 /tmp/pytest.log | while IFS= read -r line; do
+              echo "::error::$line"
+            done
+          fi
+          exit "$rc"
 
   unraisable:
     name: unraisable exceptions (informational)
